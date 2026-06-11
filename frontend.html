@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CareerPath AI — AI-Based Smart Career Matching Engine</title>
+    <meta name="description"
+        content="CareerPath AI uses deep learning to connect the right candidates with the right jobs." />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: 'var(--bg)',
+                        surface: 'var(--surface)',
+                        surface2: 'var(--surface2)',
+                        border: 'var(--border)',
+                        accent: 'var(--accent)',
+                        accent2: 'var(--accent2)',
+                        accent3: 'var(--accent3)',
+                        green2: 'var(--green2)',
+                        yellow2: 'var(--yellow2)',
+                        red2: 'var(--red2)',
+                        muted: 'var(--muted)',
+                        txt: 'var(--txt)'
+                    }
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #05080f;
+            --surface: #0d1220;
+            --surface2: #141a2e;
+            --border: rgba(99, 179, 237, 0.12);
+            --accent: #3b82f6;
+            --accent2: #06b6d4;
+            --accent3: #8b5cf6;
+            --green2: #10b981;
+            --yellow2: #f59e0b;
+            --red2: #ef4444;
+            --muted: #64748b;
+            --txt: #e2e8f0;
+        }
+
+        .light-mode {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface2: #f1f5f9;
+            --border: rgba(51, 65, 85, 0.1);
+            --txt: #0f172a;
+            --muted: #64748b;
+            --accent: #2563eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--txt);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5 {
+            font-family: 'Syne', sans-serif
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0d1220
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 4px
+        }
+
+        @keyframes float-orb {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1)
+            }
+
+            50% {
+                transform: translateY(-30px) scale(1.05)
+            }
+        }
+
+        @keyframes pulse-badge {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.4)
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px rgba(6, 182, 212, 0)
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(40px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-40px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95)
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-8px)
+            }
+        }
+
+        @keyframes glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px rgba(59, 130, 246, 0.3)
+            }
+
+            50% {
+                box-shadow: 0 0 20px rgba(59, 130, 246, 0.6)
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -400px 0
+            }
+
+            100% {
+                background-position: 400px 0
+            }
+        }
+
+        @keyframes staggerFade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes rotate3D {
+            0% {
+                transform: perspective(1000px) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+            }
+            100% {
+                transform: perspective(1000px) rotateX(360deg) rotateY(360deg) rotateZ(0deg);
+            }
+        }
+
+        @keyframes float3D {
+            0% {
+                transform: perspective(1200px) translateZ(0px) rotateY(0deg) translateY(0px);
+            }
+            25% {
+                transform: perspective(1200px) translateZ(50px) rotateY(5deg) translateY(-20px);
+            }
+            50% {
+                transform: perspective(1200px) translateZ(100px) rotateY(10deg) translateY(-40px);
+            }
+            75% {
+                transform: perspective(1200px) translateZ(50px) rotateY(5deg) translateY(-20px);
+            }
+            100% {
+                transform: perspective(1200px) translateZ(0px) rotateY(0deg) translateY(0px);
+            }
+        }
+
+        @keyframes spin3D {
+            0% {
+                transform: perspective(1500px) rotateY(0deg) rotateX(0deg);
+            }
+            100% {
+                transform: perspective(1500px) rotateY(360deg) rotateX(180deg);
+            }
+        }
+
+        @keyframes pulse3D {
+            0%, 100% {
+                transform: perspective(1000px) scale(1) translateZ(0px);
+                opacity: 0.4;
+            }
+            50% {
+                transform: perspective(1000px) scale(1.2) translateZ(30px);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes parallax3D {
+            0% {
+                transform: perspective(2000px) translateZ(0px) rotateX(0deg);
+            }
+            50% {
+                transform: perspective(2000px) translateZ(100px) rotateX(5deg);
+            }
+            100% {
+                transform: perspective(2000px) translateZ(0px) rotateX(0deg);
+            }
+        }
+
+        @keyframes orbitZ {
+            0% {
+                transform: perspective(1200px) rotateZ(0deg) translateY(-120px) rotateZ(-360deg);
+            }
+            100% {
+                transform: perspective(1200px) rotateZ(360deg) translateY(-120px) rotateZ(0deg);
+            }
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes shineEffect {
+            0%, 100% {
+                background-position: -200% center;
+            }
+            50% {
+                background-position: 200% center;
+            }
+        }
+
+        .stagger-item {
+            animation: staggerFade 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .fade-up {
+            animation: fadeUp .6s ease both
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.55s cubic-bezier(.22, .68, 0, 1.2) both
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.55s cubic-bezier(.22, .68, 0, 1.2) both
+        }
+
+        .scale-in {
+            animation: scaleIn 0.5s ease both
+        }
+
+        .bounce-in {
+            animation: scaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both
+        }
+
+        .glow-pulse {
+            animation: glow 2s ease-in-out infinite
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(59, 130, 246, 0.2);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite
+        }
+
+        .card-h {
+            transition: transform 0.3s cubic-bezier(0.08, 0.82, 0.17, 1), border-color 0.3s, box-shadow 0.3s
+        }
+
+        .card-h:hover {
+            transform: translateY(-4px);
+            border-color: #3b82f6 !important;
+            box-shadow: 0 12px 48px rgba(59, 130, 246, 0.2)
+        }
+
+        input,
+        select,
+        textarea {
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.25s cubic-bezier(0.08, 0.82, 0.17, 1)
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none !important;
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+        const API = window.location.origin;
+
+        // ── Shared Components ──
+        const ScoreBadge = ({ score }) => { const c = score >= 80 ? '#10b981' : score >= 60 ? '#f59e0b' : '#ef4444'; return <span style={{ background: c + '20', color: c, border: '1px solid ' + c + '45', padding: '3px 10px', borderRadius: 20, fontSize: 12, fontWeight: 700, fontFamily: "'Syne',sans-serif", whiteSpace: 'nowrap' }}>⚡ {Math.round(score)}%</span> };
+
+        const ProgBar = ({ label, val, color = '#3b82f6' }) => (
+            <div className="mb-3">
+                <div className="flex justify-between mb-1"><span className="text-sm text-txt/80">{label}</span><span className="text-sm font-bold" style={{ color, fontFamily: "'Syne',sans-serif" }}>{Math.round(val)}%</span></div>
+                <div className="h-1.5 bg-white/5 rounded-full overflow-hidden"><div className="h-full rounded-full transition-all duration-1000" style={{ width: val + '%', background: color, boxShadow: '0 0 8px ' + color + '55' }} /></div>
+            </div>
+        );
+
+        const Card = ({ children, className = '', style = {} }) => <div className={"bg-surface border border-border rounded-2xl p-6 " + className} style={style}>{children}</div>;
+        const CardTitle = ({ children }) => <div className="font-bold text-base mb-5" style={{ fontFamily: "'Syne',sans-serif" }}>{children}</div>;
+        const MetricCard = ({ label, value, color = '#3b82f6', change }) => (
+            <div className="card-h bg-surface border border-border rounded-2xl p-5">
+                <div className="text-[11px] text-muted uppercase tracking-wider font-medium mb-2">{label}</div>
+                <div className="text-3xl font-extrabold leading-none" style={{ color, fontFamily: "'Syne',sans-serif" }}>{value}</div>
+                {change && <div className="text-xs text-green2 mt-2">{change}</div>}
+            </div>
+        );
+        const SkillTag = ({ s, purple }) => <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium border ${purple ? 'bg-accent3/10 text-purple-400 border-accent3/20' : 'bg-accent/10 text-accent2 border-accent/20'}`}>{s}</span>;
+
+        const InfoRow = ({ dot, label, value }) => (
+            <div className="flex items-center gap-2.5 py-2 border-b border-border last:border-0">
+                <span className="w-2 h-2 rounded-full shrink-0" style={{ background: dot }} /><span className="text-sm text-muted flex-1">{label}</span><span className="text-sm font-semibold text-txt">{value}</span>
+            </div>
+        );
+
+        const MiniChart = ({ vals, color = '#3b82f6' }) => {
+            const mx = Math.max(...vals); return (
+                <div className="flex items-end gap-1" style={{ height: 72 }}>{vals.map((v, i) => <div key={i} className="flex-1 rounded-t transition-opacity hover:opacity-100" style={{ background: color, height: (v / mx * 100) + '%', opacity: .75, minWidth: 0 }} title={String(v)} />)}</div>
+            )
+        };
+
+        const Btn = ({ children, primary, className = '', onClick, ...p }) => <button onClick={onClick} className={`px-6 py-2.5 rounded-xl font-medium text-sm cursor-pointer transition-all ${primary ? 'bg-accent text-white hover:opacity-90 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-accent/30' : 'bg-transparent text-txt border border-border hover:border-accent hover:bg-accent/5'} ${className}`} {...p}>{children}</button>;
+
+        // ── Nav ──
+        const TABS = ['Jobseeker', 'Employer', 'Rankings', 'Report', 'ResumeEnhancer', 'Profile'];
+        const ICONS = { Jobseeker: '🎯', Employer: '🏢', Rankings: '🏆', Report: '📊', ResumeEnhancer: '✨', Profile: '👤' };
+
+        // ── Sidebar ──
+        const Sidebar = ({ open, setOpen, page, setPage, user }) => (
+            <>
+                <div
+                    className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                    onClick={() => setOpen(false)}
+                />
+                <div className={`fixed inset-y-0 left-0 w-80 bg-surface shadow-2xl z-[70] transition-transform duration-500 ease-out border-r border-border ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+                    <div className="flex flex-col h-full">
+                        <div className="relative p-8 bg-gradient-to-br from-accent/20 to-transparent overflow-hidden">
+                            <div className="absolute -top-10 -right-10 w-32 h-32 bg-accent/20 rounded-full blur-2xl" />
+                            <div className="flex items-center justify-between relative z-10">
+                                <div className="font-extrabold text-3xl tracking-tighter" style={{ fontFamily: "'Syne',sans-serif" }}>
+                                    <span className="text-txt leading-none">CareerPath</span><span className="text-accent leading-none">AI</span>
+                                    <div className="text-[10px] uppercase tracking-[0.4em] font-bold text-accent/60 mt-2">Intelligence Hub</div>
+                                </div>
+                                <button onClick={() => setOpen(false)} className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-muted hover:text-txt hover:bg-white/10 transition-all border border-white/5 text-xl">×</button>
+                            </div>
+                        </div>
+                        <div className="flex-1 overflow-y-auto p-4 py-8">
+                            <div className="text-[10px] uppercase tracking-[0.2em] font-black text-muted/50 px-5 mb-6">Navigation Banner</div>
+                            <div className="space-y-2">
+                                {user && (
+                                    <button onClick={() => { setPage('Home'); setOpen(false); }} className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all font-bold text-sm ${page === 'Home' ? 'bg-accent text-white shadow-lg shadow-accent/20' : 'text-muted hover:bg-white/5 hover:text-txt'}`}>
+                                        <span className="text-xl">🏠</span> Platform Home
+                                    </button>
+                                )}
+                                {!user && (
+                                    <>
+                                        <button onClick={() => { setPage('GetStarted'); setOpen(false); }} className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all font-bold text-sm ${page === 'GetStarted' ? 'bg-accent text-white shadow-lg shadow-accent/20' : 'text-muted hover:bg-white/5 hover:text-txt'}`}>
+                                            <span className="text-xl">🚀</span> Get Started
+                                        </button>
+                                        <button onClick={() => { setPage('Login'); setOpen(false); }} className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all font-bold text-sm ${page === 'Login' ? 'bg-accent text-white shadow-lg shadow-accent/20' : 'text-muted hover:bg-white/5 hover:text-txt'}`}>
+                                            <span className="text-xl">🔑</span> Login
+                                        </button>
+                                    </>
+                                )}
+                                <div className="h-px bg-border/40 mx-4 my-4" />
+                                {TABS.filter(t => {
+                                    if (!user) return false;
+                                    if (user.role === 'jobseeker') return ['Jobseeker', 'ResumeEnhancer', 'Interview', 'Profile'].includes(t);
+                                    if (user.role === 'employer') return ['Employer', 'Rankings', 'Report', 'Interview', 'Profile'].includes(t);
+                                    return true;
+                                }).map(t => (
+                                    <button
+                                        key={t}
+                                        onClick={() => { setPage(t); setOpen(false); }}
+                                        className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all font-bold text-sm ${page === t ? 'bg-accent/10 text-accent border border-accent/20' : 'text-muted hover:bg-white/5 hover:text-txt border border-transparent'}`}
+                                    >
+                                        <span className="text-xl">{ICONS[t]}</span> {t === 'Jobseeker' ? 'Find Jobs' : t === 'Employer' ? 'Job Manager' : t === 'ResumeEnhancer' ? 'Resume AI' : t}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="p-6 border-t border-border bg-surface2/50">
+                            <div className="flex items-center gap-3 mb-4 p-3 bg-black/20 rounded-xl border border-white/5">
+                                <div className="w-2 h-2 rounded-full bg-green2 animate-pulse shadow-[0_0_8px_#10b981]" />
+                                <span className="text-[10px] font-bold text-txt/80 uppercase tracking-widest leading-none">System Status: Active</span>
+                            </div>
+                            <div className="text-[10px] text-muted leading-relaxed opacity-40 px-3">Hackathon Premium Build<br />© 2026 CareerPath AI Global.</div>
+                        </div>
+                    </div>
+                </div>
+            </>
+        );
+
+        const Nav = ({ page, setPage, user, setUser, setSidebarOpen, theme, toggleTheme }) => (
+            <nav className="sticky top-0 z-50 border-b border-border transition-colors duration-300" style={{ background: theme === 'dark' ? 'rgba(5,8,15,.88)' : 'rgba(255,255,255,.88)', backdropFilter: 'blur(18px)' }}>
+                <div className="max-w-7xl mx-auto flex items-center justify-between px-6 md:px-10 h-[68px]">
+                    <div className="flex items-center gap-4">
+                        <button
+                            onClick={() => setSidebarOpen(true)}
+                            className={`w-10 h-10 md:w-12 md:h-12 rounded-xl flex flex-col items-center justify-center transition-all border bg-surface2 border-border text-muted hover:text-txt hover:border-accent group shadow-lg shadow-black/5`}
+                            title="Open Navigation"
+                        >
+                            <div className="w-5 h-0.5 bg-current rounded-full mb-1 transition-all group-hover:w-3" />
+                            <div className="w-5 h-0.5 bg-current rounded-full mb-1" />
+                            <div className="w-5 h-0.5 bg-current rounded-full group-hover:w-3" />
+                        </button>
+                        <div onClick={() => setPage('Home')} className="cursor-pointer select-none flex items-center" style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>
+                            <span className="text-txt underline decoration-accent decoration-4 underline-offset-4">CareerPath</span><span className="text-accent">AI</span>
+                        </div>
+                    </div>
+                    <div className="flex gap-4 items-center">
+                        <button
+                            onClick={toggleTheme}
+                            className="w-10 h-10 rounded-xl bg-surface2 border border-border flex items-center justify-center text-xl hover:border-accent transition-all shadow-sm"
+                            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                        >
+                            {theme === 'dark' ? '☀️' : '🌙'}
+                        </button>
+                        {user ? (
+                            <div onClick={() => setPage('Profile')} className="flex items-center gap-3 bg-surface2 px-3 py-1.5 rounded-xl border border-border cursor-pointer hover:border-accent transition-all">
+                                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-accent3 flex items-center justify-center text-xs font-bold text-white shadow-sm">
+                                    {user.name.split(' ').map(w => w[0]).join('').slice(0, 2)}
+                                </div>
+                                <div className="hidden md:block">
+                                    <div className="text-[11px] font-bold text-txt leading-none mb-0.5">{user.name}</div>
+                                    <div className="text-[8px] text-accent font-bold uppercase tracking-widest">View Profile</div>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex gap-2">
+                                <Btn onClick={() => setPage('Login')} className="!px-3 !py-1.5 !rounded-lg !text-[10px] !font-bold uppercase tracking-widest hidden sm:block">Login</Btn>
+                                <Btn primary onClick={() => setPage('GetStarted')} className="!px-3 !py-1.5 !rounded-lg !text-[10px] !font-bold uppercase tracking-widest">Join Hub</Btn>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </nav>
+        );
+
+        // ══════ PAGE: HOME ══════
+        const HomePage = ({ setPage, user }) => {
+            if (!user) return <div className="p-20 text-center text-muted">Please login to view your dashboard.</div>;
+
+            const isJS = user.role === 'jobseeker';
+
+            // Jobseeker Dashboard
+            if (isJS) return (
+                <div className="max-w-7xl mx-auto px-6 md:px-10 py-10 fade-up">
+                    <div className="mb-10">
+                        <h1 className="text-4xl font-extrabold mb-2" style={{ fontFamily: "'Syne',sans-serif" }}>
+                            Welcome back, <span className="text-accent">{user.name.split(' ')[0]}</span> 🎯
+                        </h1>
+                        <p className="text-muted">Your AI career assistant has found new opportunities for you.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-10">
+                        <MetricCard label="Profile Strength" value="85%" color="#3b82f6" change="Top 10% in AI" />
+                        <MetricCard label="Active Applications" value="12" color="#10b981" change="+2 today" />
+                        <MetricCard label="Interview Invites" value="4" color="#8b5cf6" change="1 new message" />
+                        <MetricCard label="Profile Views" value="248" color="#06b6d4" change="+15% this week" />
+                    </div>
+
+                    <div className="grid lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-2 space-y-6">
+                            <CardTitle>Recommended For You</CardTitle>
+                            <div className="grid sm:grid-cols-2 gap-4">
+                                {[
+                                    { t: 'Find Jobs', d: 'Explore matches based on your skills.', i: '🔍', p: 'Jobseeker' },
+                                    { t: 'Resume Explorer', d: 'Boost your ATS score with AI.', i: '✨', p: 'ResumeEnhancer' },
+                                    { t: 'Interview Prep', d: 'Simulated AI mock interviews.', i: '🎤', p: 'Interview' },
+                                    { t: 'Skill Gaps', d: 'See what you need to learn next.', i: '📊', p: 'Report' }
+                                ].map(m => (
+                                    <div key={m.p} onClick={() => setPage(m.p)} className="card-h bg-surface/50 border border-border rounded-2xl p-6 cursor-pointer group">
+                                        <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">{m.i}</div>
+                                        <h3 className="font-bold text-lg mb-1">{m.t}</h3>
+                                        <p className="text-muted text-xs">{m.d}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <Card className="bg-gradient-to-br from-surface to-accent/5">
+                            <CardTitle>Optimization Tips</CardTitle>
+                            <div className="space-y-4">
+                                <div className="p-4 bg-white/5 rounded-xl border border-border">
+                                    <div className="text-accent font-bold text-xs uppercase mb-1">Resume Tip</div>
+                                    <div className="text-sm">Adding "PyTorch" to your experience could increase match score by 15%.</div>
+                                </div>
+                                <div className="p-4 bg-white/5 rounded-xl border border-border">
+                                    <div className="text-green2 font-bold text-xs uppercase mb-1">Market Insight</div>
+                                    <div className="text-sm">Remote AI Engineer roles are up 24% this month in your location.</div>
+                                </div>
+                                <Btn primary className="w-full mt-2" onClick={() => setPage('ResumeEnhancer')}>Go to AI Enhancer</Btn>
+                            </div>
+                        </Card>
+                    </div>
+                </div>
+            );
+
+            // Employer Dashboard
+            return (
+                <div className="max-w-7xl mx-auto px-6 md:px-10 py-10 fade-up">
+                    <div className="mb-10">
+                        <h1 className="text-4xl font-extrabold mb-2" style={{ fontFamily: "'Syne',sans-serif" }}>
+                            Employer <span className="text-accent2">Control Center</span> 🏢
+                        </h1>
+                        <p className="text-muted">Manage your talent pipeline and neural matching metrics.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-10">
+                        <MetricCard label="Open Positions" value="8" color="#06b6d4" change="2 urgent" />
+                        <MetricCard label="Total Applicants" value="1.4K" color="#3b82f6" change="+128 today" />
+                        <MetricCard label="Avg. Match Score" value="72%" color="#10b981" change="Top quality" />
+                        <MetricCard label="Time to Hire" value="14d" color="#f59e0b" change="-4d vs avg" />
+                    </div>
+
+                    <div className="grid lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-2 space-y-6">
+                            <CardTitle>Recruitment Suite</CardTitle>
+                            <div className="grid sm:grid-cols-2 gap-4">
+                                {[
+                                    { t: 'Active Postings', d: 'Manage and update your job listings.', i: '📝', p: 'Employer' },
+                                    { t: 'Neural Rankings', d: 'View AI-ranked candidate leaderboards.', i: '🏆', p: 'Rankings' },
+                                    { t: 'Pipeline Analytics', d: 'Deep dive into recruitment metrics.', i: '📊', p: 'Report' },
+                                    { t: 'Interview Hub', d: 'Review AI interview performances.', i: '🎤', p: 'Interview' }
+                                ].map(m => (
+                                    <div key={m.p} onClick={() => setPage(m.p)} className="card-h bg-surface/50 border border-border rounded-2xl p-6 cursor-pointer group">
+                                        <div className="w-12 h-12 rounded-xl bg-accent2/10 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">{m.i}</div>
+                                        <h3 className="font-bold text-lg mb-1">{m.t}</h3>
+                                        <p className="text-muted text-xs">{m.d}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="space-y-4">
+                            <Card className="border-accent2/20 bg-accent2/5">
+                                <CardTitle>AI Recommendation</CardTitle>
+                                <p className="text-sm text-txt/80 mb-4">Your "Senior Dev" role has 5 candidates with {'>'}90% match score. We recommend shortlisting them today.</p>
+                                <Btn primary className="w-full !bg-accent2 !shadow-accent2/20" onClick={() => setPage('Rankings')}>View Rankings</Btn>
+                            </Card>
+                            <Btn className="w-full !py-4 font-bold" onClick={() => setPage('Employer')}>➕ Post New Position</Btn>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ══════ PAGE: JOBSEEKER ══════
+        const JobseekerPage = ({ setPage, user }) => {
+            const [jobs, setJobs] = useState([]);
+            const [js, setJs] = useState(null);
+            const [jsId, setJsId] = useState(user?.jobseeker_id || 1);
+            const [jsList, setJsList] = useState([]);
+            const [filter, setFilter] = useState({ location: '', job_type: '', min_salary: '', max_salary: '' });
+            const [loading, setLoading] = useState(true);
+
+            const load = useCallback(() => {
+                setLoading(true);
+                const params = new URLSearchParams();
+                if (filter.location) params.set('location', filter.location);
+                if (filter.job_type) params.set('job_type', filter.job_type);
+                if (filter.min_salary) params.set('min_salary', filter.min_salary);
+                if (filter.max_salary) params.set('max_salary', filter.max_salary);
+                fetch(`${API}/api/matches/jobseeker/${jsId}?${params}`).then(r => r.json()).then(d => { setJs(d.jobseeker); setJobs(d.matches); setLoading(false) }).catch(() => setLoading(false));
+            }, [jsId, filter]);
+
+            useEffect(() => { fetch(`${API}/api/jobseekers`).then(r => r.json()).then(setJsList) }, []);
+            useEffect(() => { load() }, [load]);
+
+            return (
+                <div className="max-w-7xl mx-auto px-6 md:px-10 py-8 fade-up">
+                    <div className="flex items-start justify-between flex-wrap gap-4 mb-8">
+                        <div>
+                            <h1 className="text-2xl font-extrabold mb-1" style={{ fontFamily: "'Syne',sans-serif" }}>Your Job Matches</h1>
+                            <p className="text-muted text-sm">AI-ranked for <select className="bg-surface border border-border rounded px-2 py-0.5 text-accent2 font-semibold text-sm" value={jsId} onChange={e => setJsId(Number(e.target.value))}>{jsList.map(j => <option key={j.id} value={j.id}>{j.name}</option>)}</select></p>
+                        </div>
+                        <Btn onClick={() => setPage('Home')}>← Back</Btn>
+                    </div>
+
+                    <div className="flex gap-3 items-center mb-5 flex-wrap">
+                        <select className="bg-surface border border-border rounded-lg px-3 py-2 text-sm text-txt" value={filter.job_type} onChange={e => setFilter(f => ({ ...f, job_type: e.target.value }))}><option value="">All Types</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">Onsite</option></select>
+                        <input placeholder="Location..." className="bg-surface border border-border rounded-lg px-3 py-2 text-sm text-txt w-40" value={filter.location} onChange={e => setFilter(f => ({ ...f, location: e.target.value }))} onBlur={load} />
+                        <input placeholder="Min Salary" type="number" className="bg-surface border border-border rounded-lg px-3 py-2 text-sm text-txt w-28" value={filter.min_salary} onChange={e => setFilter(f => ({ ...f, min_salary: e.target.value }))} onBlur={load} />
+                        <input placeholder="Max Salary" type="number" className="bg-surface border border-border rounded-lg px-3 py-2 text-sm text-txt w-28" value={filter.max_salary} onChange={e => setFilter(f => ({ ...f, max_salary: e.target.value }))} onBlur={load} />
+                        <Btn primary onClick={load}>Apply Filters</Btn>
+                    </div>
+                    {loading ? <div className="text-center text-muted py-10">Loading matches...</div> :
+                        <div className="flex flex-col gap-4">{jobs.map((m, i) => {
+                            const trust = getTrustData(m.job);
+                            return (
+                                <div key={i} className="card-h bg-surface border border-border rounded-2xl p-6 transition-all">
+                                    <div className="flex items-center gap-4 flex-wrap mb-4">
+                                        <div className="w-14 h-14 rounded-xl bg-accent/15 flex items-center justify-center text-2xl shrink-0">💼</div>
+                                        <div className="flex-1 min-w-[180px]">
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <div className="font-semibold text-base">{m.job.title}</div>
+                                                {trust.verified && <span className="bg-green2/20 text-green2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">Verified ✅</span>}
+                                            </div>
+                                            <div className="text-muted text-sm">{m.job.company} · {m.job.location} · ₹{m.job.salary_min}–₹{m.job.salary_max} LPA · {m.job.job_type}</div>
+                                        </div>
+                                        <div className="flex flex-col items-end gap-2 shrink-0">
+                                            <ScoreBadge score={m.scores.overall_score} />
+                                            <div className={`text-[10px] font-bold px-2 py-0.5 rounded border ${trust.score > 80 ? 'text-accent border-accent/30' : 'text-yellow2 border-yellow2/30'}`}>Trust Score: {trust.score}%</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid md:grid-cols-2 gap-4 border-t border-border pt-4 mt-2">
+                                        <div>
+                                            <div className="text-[10px] text-muted uppercase font-bold mb-2">Interview Preparation</div>
+                                            <div className="bg-surface2 rounded-xl p-3 border border-border/50">
+                                                <div className="text-xs font-semibold mb-2">Practice {m.job.company}-style questions:</div>
+                                                <ul className="text-[11px] text-txt/70 space-y-1">
+                                                    <li>• Why do you want to work at {m.job.company}?</li>
+                                                    <li>• Explain a complex {m.job.required_skills[0]} project you've led.</li>
+                                                </ul>
+                                                <Btn className="mt-3 !px-3 !py-1.5 !text-[11px] w-full" onClick={() => setPage('Interview')}>Start AI Mock Interview</Btn>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div className="text-[10px] text-muted uppercase font-bold mb-2">AI-Generated Learning Path</div>
+                                            {m.skill_gaps.length > 0 ? (
+                                                <div className="space-y-2">
+                                                    {m.skill_gaps.map(skill => (
+                                                        <div key={skill} className="flex items-center justify-between bg-surface2 rounded-lg px-3 py-1.5 border border-border/50">
+                                                            <span className="text-xs">{skill}</span>
+                                                            <a href={`https://www.coursera.org/search?query=${skill}`} target="_blank" className="text-[10px] text-accent font-bold hover:underline">Learn →</a>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <div className="text-xs text-green2 font-medium bg-green2/10 p-3 rounded-xl border border-green2/20">You're a perfect fit! No skill gaps detected.</div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}</div>}
+                </div>
+            );
+        };
+
+        // ══════ PAGE: EMPLOYER ══════
+        const EmployerPage = ({ setPage, user }) => {
+            const [jobsList, setJobsList] = useState([]);
+            const [selJob, setSelJob] = useState(null);
+            const [candidates, setCandidates] = useState([]);
+            const [selCand, setSelCand] = useState(0);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => { fetch(`${API}/api/jobs`).then(r => r.json()).then(j => { setJobsList(j); if (j.length) setSelJob(j[0].id) }).catch(() => setLoading(false)) }, []);
+            useEffect(() => {
+                if (!selJob) return;
+                setLoading(true); setSelCand(0);
+                fetch(`${API}/api/matches/job/${selJob}`).then(r => r.json()).then(d => { setCandidates(d.candidates || []); setLoading(false) }).catch(() => setLoading(false));
+            }, [selJob]);
+
+            const c = candidates[selCand];
+            const colors = ['#3b82f6', '#10b981', '#06b6d4', '#f59e0b'];
+            const labels = ['Skill Match', 'Experience Fit', 'Location Score', 'Salary Alignment'];
+            const initials = n => (n || '').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+            return (
+                <div className="max-w-7xl mx-auto px-6 md:px-10 py-8 fade-up">
+                    <div className="flex items-start justify-between flex-wrap gap-4 mb-8">
+                        <div>
+                            <h1 className="text-2xl font-extrabold mb-1" style={{ fontFamily: "'Syne',sans-serif" }}>Candidate Intelligence</h1>
+                            <p className="text-muted text-sm">Select job: <select className="bg-surface border border-border rounded px-2 py-0.5 text-accent2 font-semibold text-sm" value={selJob || ''} onChange={e => setSelJob(Number(e.target.value))}>{jobsList.map(j => <option key={j.id} value={j.id}>{j.title} — {j.company}</option>)}</select></p>
+                        </div>
+                        <Btn onClick={() => setPage('Home')}>← Back</Btn>
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                        <MetricCard label="Candidates Matched" value={candidates.length} color="#3b82f6" />
+                        <MetricCard label="Top Score" value={candidates[0] ? Math.round(candidates[0].scores.overall_score) + '%' : '—'} color="#10b981" />
+                        <MetricCard label="High Quality (≥70%)" value={candidates.filter(c => c.scores.overall_score >= 70).length} color="#f59e0b" />
+                    </div>
+                    {loading ? <div className="text-center text-muted py-10">Loading candidates...</div> :
+                        <div className="grid md:grid-cols-2 gap-5">
+                            <Card><CardTitle>AI-Ranked Candidates</CardTitle><div className="flex flex-col gap-2.5">{candidates.map((cand, i) => (
+                                <div key={i} onClick={() => setSelCand(i)} className={`bg-surface2 border rounded-xl p-3.5 cursor-pointer transition-all flex items-center gap-3 flex-wrap ${selCand === i ? 'border-accent3 shadow-[0_0_0_1px] shadow-accent3' : 'border-border hover:border-accent/40'}`}>
+                                    <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shrink-0" style={{ background: colors[i % 4], fontFamily: "'Syne',sans-serif" }}>{initials(cand.jobseeker.name)}</div>
+                                    <div className="flex-1 min-w-[100px]"><div className="font-semibold text-sm">{cand.jobseeker.name}</div><div className="text-muted text-xs">{cand.jobseeker.qualification} · {cand.jobseeker.years_experience} yrs · {cand.jobseeker.preferred_location}</div><div className="flex gap-1.5 flex-wrap mt-1.5">{cand.jobseeker.skills.slice(0, 3).map((s, si) => <SkillTag key={si} s={s} purple />)}</div></div>
+                                    <div className="text-right shrink-0"><ScoreBadge score={cand.scores.overall_score} /><div className="text-xs text-muted mt-1">₹{cand.jobseeker.expected_salary_min}–₹{cand.jobseeker.expected_salary_max} LPA</div></div>
+                                </div>
+                            ))}</div></Card>
+                            <div className="flex flex-col gap-4">
+                                {c && <Card><CardTitle>Candidate Breakdown</CardTitle>
+                                    <div className="flex items-center gap-3 mb-5"><div className="w-12 h-12 rounded-full flex items-center justify-center font-bold text-white shrink-0" style={{ background: colors[selCand % 4], fontFamily: "'Syne',sans-serif" }}>{initials(c.jobseeker.name)}</div><div className="flex-1"><div className="font-semibold">{c.jobseeker.name}</div><div className="text-muted text-sm">{c.jobseeker.qualification} · {c.jobseeker.years_experience} yrs · {c.jobseeker.preferred_location}</div></div><ScoreBadge score={c.scores.overall_score} /></div>
+                                    {labels.map((l, i) => <ProgBar key={i} label={l} val={[c.scores.skill_score, c.scores.experience_score, c.scores.location_score, c.scores.salary_score][i]} color={colors[i]} />)}
+                                    <div className="mb-4"><div className="text-xs text-muted uppercase tracking-wider mb-2">Skills</div><div className="flex gap-1.5 flex-wrap">{c.jobseeker.skills.map((s, si) => <SkillTag key={si} s={s} purple />)}</div></div>
+                                    {c.skill_gaps.length > 0 && <div className="mb-4 text-xs text-red2">Missing skills: {c.skill_gaps.join(', ')}</div>}
+                                    <div className="flex gap-2 flex-wrap"><Btn primary className="!px-4 !py-2 !text-sm">Shortlist</Btn><Btn className="!px-4 !py-2 !text-sm">Message</Btn><Btn className="!px-4 !py-2 !text-sm">Skip</Btn></div>
+                                </Card>}
+                                <Card><CardTitle>Pipeline Summary</CardTitle>
+                                    <InfoRow dot="#64748b" label="Total Matched" value={candidates.length} />
+                                    <InfoRow dot="#3b82f6" label="High Quality (≥70%)" value={candidates.filter(c => c.scores.overall_score >= 70).length} />
+                                    <InfoRow dot="#f59e0b" label="Medium (50-69%)" value={candidates.filter(c => c.scores.overall_score >= 50 && c.scores.overall_score < 70).length} />
+                                    <InfoRow dot="#10b981" label="Avg Score" value={Math.round(candidates.reduce((a, c) => a + c.scores.overall_score, 0) / (candidates.length || 1)) + '%'} />
+                                </Card>
+                            </div>
+                        </div>}
+                </div>
+            );
+        };
+
+        // ══════ PAGE: RANKINGS ══════
+        const RankingsPage = () => {
+            const [matches, setMatches] = useState([]);
+            const [loading, setLoading] = useState(true);
+            useEffect(() => { fetch(`${API}/api/matches/all`).then(r => r.json()).then(d => { setMatches(d); setLoading(false) }).catch(() => setLoading(false)) }, []);
+
+            const medals = ['🥇', '🥈', '🥉'];
+            const top = matches.slice(0, 20);
+            const ovC = s => s >= 80 ? '#10b981' : s >= 60 ? '#3b82f6' : '#f59e0b';
+            const chartVals = top.slice(0, 7).map(m => m.overall_score);
+
+            return (
+                <div className="max-w-7xl mx-auto px-6 md:px-10 py-8 fade-up">
+                    <div className="flex items-center justify-between flex-wrap gap-4 mb-8"><h1 className="text-2xl font-extrabold" style={{ fontFamily: "'Syne',sans-serif" }}>Match Ranking Dashboard</h1></div>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                        <MetricCard label="Peak Match Score" value={matches[0] ? Math.round(matches[0].overall_score) + '%' : '—'} color="#3b82f6" change="All-time high" />
+                        <MetricCard label="Total Pairs" value={matches.length} color="#10b981" />
+                        <MetricCard label="High Quality (≥70%)" value={matches.filter(m => m.overall_score >= 70).length} color="#f59e0b" />
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-5 mb-6">
+                        <Card><CardTitle>Top 7 Match Scores</CardTitle><MiniChart vals={chartVals.length ? chartVals : [0]} /><div className="mt-5"><InfoRow dot="#3b82f6" label="Avg Overall" value={Math.round(matches.reduce((a, m) => a + m.overall_score, 0) / (matches.length || 1)) + '%'} /><InfoRow dot="#10b981" label="High Quality" value={matches.filter(m => m.overall_score >= 70).length} /><InfoRow dot="#f59e0b" label="Low Matches (<50%)" value={matches.filter(m => m.overall_score < 50).length} /></div></Card>
+                        <Card><CardTitle>Score Breakdown (Top Match)</CardTitle>{matches[0] && <>{['skill_score', 'experience_score', 'location_score', 'salary_score'].map((k, i) => <ProgBar key={k} label={['Skill Match', 'Experience Fit', 'Location Score', 'Salary Alignment'][i]} val={matches[0][k]} color={['#3b82f6', '#10b981', '#06b6d4', '#f59e0b'][i]} />)}</>}</Card>
+                    </div>
+                    {loading ? <div className="text-muted text-center py-10">Loading...</div> :
+                        <Card style={{ padding: 0, overflow: 'hidden' }}>
+                            <div className="px-6 py-4 border-b border-border"><span className="font-bold" style={{ fontFamily: "'Syne',sans-serif" }}>Top Match Rankings</span></div>
+                            <div className="overflow-x-auto">
+                                <table className="w-full"><thead><tr>{['#', 'Jobseeker', 'Job', 'Company', 'Skill', 'Exp', 'Loc', 'Salary', 'Overall'].map(h => <th key={h} className="text-left px-4 py-3 text-xs uppercase tracking-wider text-muted font-medium border-b border-border">{h}</th>)}</tr></thead>
+                                    <tbody>{top.map((r, i) => <tr key={i} className="hover:bg-accent/5"><td className="px-4 py-3 text-lg w-12">{i < 3 ? medals[i] : <span className="text-muted font-semibold">#{i + 1}</span>}</td><td className="px-4 py-3 font-semibold whitespace-nowrap text-sm">{r.jobseeker_name}</td><td className="px-4 py-3 text-muted text-sm whitespace-nowrap">{r.job_title}</td><td className="px-4 py-3 text-muted text-sm">{r.company}</td><td className="px-4 py-3"><ScoreBadge score={r.skill_score} /></td><td className="px-4 py-3"><ScoreBadge score={r.experience_score} /></td><td className="px-4 py-3"><ScoreBadge score={r.location_score} /></td><td className="px-4 py-3"><ScoreBadge score={r.salary_score} /></td><td className="px-4 py-3"><span className="font-extrabold text-lg" style={{ fontFamily: "'Syne',sans-serif", color: ovC(r.overall_score) }}>{Math.round(r.overall_score)}</span></td></tr>)}</tbody></table>
+                            </div>
+                        </Card>}
+                </div>
+            );
+        };
+
+        // ══════ PAGE: REPORT ══════
+        const ReportPage = () => {
+            const [data, setData] = useState(null);
+            const chartRef1 = useRef(null); const chartRef2 = useRef(null);
+            const inst1 = useRef(null); const inst2 = useRef(null);
+
+            useEffect(() => { fetch(`${API}/api/algorithm/report`).then(r => r.json()).then(setData) }, []);
+
+            useEffect(() => {
+                if (!data) return;
+                if (inst1.current) inst1.current.destroy();
+                if (inst2.current) inst2.current.destroy();
+                const dist = data.score_distribution || {};
+                inst1.current = new Chart(chartRef1.current, { type: 'bar', data: { labels: Object.keys(dist), datasets: [{ label: 'Match Count', data: Object.values(dist), backgroundColor: ['#ef4444', '#f59e0b', '#f59e0b', '#3b82f6', '#10b981'], borderRadius: 6 }] }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#64748b' }, grid: { display: false } }, y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(99,179,237,0.08)' } } } } });
+                const ca = data.component_averages || {};
+                inst2.current = new Chart(chartRef2.current, { type: 'radar', data: { labels: Object.keys(ca), datasets: [{ label: 'Avg Score', data: Object.values(ca), backgroundColor: 'rgba(59,130,246,0.15)', borderColor: '#3b82f6', pointBackgroundColor: '#3b82f6', pointBorderColor: '#fff', borderWidth: 2 }] }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { r: { beginAtZero: true, max: 100, ticks: { color: '#64748b', backdropColor: 'transparent' }, grid: { color: 'rgba(99,179,237,0.1)' }, pointLabels: { color: '#e2e8f0', font: { size: 12 } } } } } });
+                return () => { if (inst1.current) inst1.current.destroy(); if (inst2.current) inst2.current.destroy() };
+            }, [data]);
+
+            if (!data) return <div className="text-muted text-center py-20">Loading report...</div>;
+
+            return (
+                <div className="max-w-7xl mx-auto px-6 md:px-10 py-8 fade-up">
+                    <h1 className="text-2xl font-extrabold mb-8" style={{ fontFamily: "'Syne',sans-serif" }}>Algorithm Performance Report</h1>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <MetricCard label="Precision" value={data.precision + '%'} color="#10b981" />
+                        <MetricCard label="Recall" value={data.recall + '%'} color="#3b82f6" />
+                        <MetricCard label="Avg Score" value={data.avg_overall + '%'} color="#f59e0b" />
+                        <MetricCard label="Total Matches" value={data.total_matches} color="#e2e8f0" />
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <MetricCard label="Jobseekers" value={data.total_jobseekers} color="#06b6d4" />
+                        <MetricCard label="Jobs" value={data.total_jobs} color="#8b5cf6" />
+                        <MetricCard label="Max Score" value={data.max_score + '%'} color="#10b981" />
+                        <MetricCard label="Median Score" value={data.median_score + '%'} color="#f59e0b" />
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-5 mb-6">
+                        <Card><CardTitle>Score Distribution</CardTitle><canvas ref={chartRef1} /></Card>
+                        <Card><CardTitle>Component Performance (Radar)</CardTitle><canvas ref={chartRef2} /></Card>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-5">
+                        <Card><CardTitle>Component Averages</CardTitle>
+                            <ProgBar label="Skill Match" val={data.avg_skill} color="#3b82f6" />
+                            <ProgBar label="Experience Fit" val={data.avg_experience} color="#10b981" />
+                            <ProgBar label="Location Score" val={data.avg_location} color="#06b6d4" />
+                            <ProgBar label="Salary Alignment" val={data.avg_salary} color="#f59e0b" />
+                        </Card>
+                        <Card><CardTitle>Key Insights</CardTitle>
+                            <InfoRow dot="#10b981" label="High-quality matches (≥70%)" value={data.high_quality_matches} />
+                            <InfoRow dot="#3b82f6" label="Average overall score" value={data.avg_overall + '%'} />
+                            <InfoRow dot="#f59e0b" label="Score range" value={data.min_score + '% – ' + data.max_score + '%'} />
+                            <InfoRow dot="#8b5cf6" label="Median score" value={data.median_score + '%'} />
+                            <InfoRow dot="#06b6d4" label="Total jobseeker×job pairs" value={data.total_matches} />
+                        </Card>
+                    </div>
+                </div>
+            );
+        };
+
+        // ══════ PAGE: RESUME ENHANCER ══════
+        const ResumeEnhancerPage = ({ user }) => {
+            const [file, setFile] = useState(null);
+            const [rawText, setRawText] = useState("");
+            const [enhancing, setEnhancing] = useState(false);
+            const [result, setResult] = useState(null);
+
+            const handleEnhance = () => {
+                if (!file && !rawText) {
+                    alert('Please upload a file or paste your resume text.');
+                    return;
+                }
+                setEnhancing(true);
+
+                setTimeout(() => {
+                    const inputContent = rawText || (file ? `Content of ${file.name}` : "");
+                    const name = user?.name || "CareerPath Member";
+
+                    const isTech = /code|software|develop|data|python|js|react|java/i.test(inputContent) || user?.skills?.some(s => /dev|code|app/i.test(s));
+                    const isHealthcare = /nurse|doctor|patient|medical|clinic/i.test(inputContent);
+                    const isFinance = /bank|audit|tax|finance|accountant/i.test(inputContent);
+
+                    let field = "Professional";
+                    let skillsList = user?.skills?.length ? user.skills : ["Strategic Planning", "Project Management", "Leadership"];
+
+                    if (isTech) field = "Technical";
+                    if (isHealthcare) field = "Medical";
+                    if (isFinance) field = "Financial";
+
+                    const allSuggestions = [
+                        { t: "Quantify Impact", d: "Add metrics like 'Reduced latency by 40%' or 'Managed 5+ teams'." },
+                        { t: "ATS Optimization", d: `Include more keywords like '${field} Strategy' and 'Performance Optimization'.` },
+                        { t: "Action Verbs", d: "Replace 'Helped' with 'Spearheaded' or 'Orchestrated'." },
+                        { t: "Contact Clarity", d: "Ensure your LinkedIn and Portfolio links are clickable." }
+                    ];
+
+                    const enhancedText = `
+${name.toUpperCase()}
+${field} Summary:
+Dynamic and result-driven ${field} expert with ${user?.years_experience || 'extensive'} years of experience. 
+Specialized in ${skillsList.slice(0, 3).join(', ')}, with a focus on delivering scalable ${field.toLowerCase()} outcomes.
+Proven ability to streamline complex workflows and implement AI-driven efficiencies.
+
+Core Expertise:
+${skillsList.map(s => `• ${s}`).join('\n')}
+
+Key Career Milestones:
+- Successfully led a ${field}-focused transformation project, improving efficiency by 30%.
+- Integrated advanced analytics to drive data-informed decision-making.
+- Authored a ${field} best-practices guide now used by regional stakeholders.
+
+Education:
+${user?.qualification || 'Degree in relevant field'}
+                    `.trim();
+
+                    setResult({
+                        score: Math.floor(Math.random() * (95 - 82 + 1)) + 82,
+                        suggestions: allSuggestions.sort(() => 0.5 - Math.random()),
+                        enhancedText
+                    });
+                    setEnhancing(false);
+                }, 2800);
+            };
+
+            const downloadPDF = () => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(24);
+                doc.text(user?.name || "Member", 20, 25);
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(9);
+                doc.setTextColor(140);
+                doc.text("Optimized & Enhanced via CareerPath AI", 115, 25);
+                doc.setDrawColor(59, 130, 246);
+                doc.setLineWidth(1.5);
+                doc.line(20, 32, 190, 32);
+                doc.setFontSize(11);
+                doc.setTextColor(40);
+                const splitText = doc.splitTextToSize(result.enhancedText, 170);
+                doc.text(splitText, 20, 45);
+                doc.save(`${(user?.name || 'Resume').replace(/\s+/g, '_')}_Enhanced.pdf`);
+            };
+
+            return (
+                <div className="max-w-6xl mx-auto px-6 py-10 fade-up">
+                    <div className="text-center mb-12">
+                        <div className="inline-flex items-center gap-2 bg-accent3/10 border border-accent3/30 rounded-full px-4 py-1 mb-4 text-xs text-accent3 font-bold uppercase tracking-widest">Neural Suite v2.0</div>
+                        <h1 className="text-4xl font-extrabold mb-4" style={{ fontFamily: "'Syne',sans-serif" }}>AI Resume <span className="text-accent3">Optimizer</span></h1>
+                        <p className="text-muted text-lg max-w-2xl mx-auto">Boost your match scores by 150% with our deep-learning content generator.</p>
+                    </div>
+
+                    <div className="grid lg:grid-cols-2 gap-8 mb-10">
+                        <Card className="!p-6 border-2 border-border/50">
+                            <h3 className="font-bold text-sm uppercase tracking-widest text-muted mb-4 text-center">Source Content</h3>
+                            <div className="space-y-6">
+                                <div className="flex flex-col items-center justify-center border-2 border-dashed border-border rounded-2xl p-6 bg-surface2 group transition-all hover:border-accent3/40">
+                                    <p className="text-sm text-txt mb-4 font-medium">{file ? `File: ${file.name}` : 'Upload PDF/DOCX'}</p>
+                                    <input type="file" className="hidden" id="resumeUpload" onChange={(e) => setFile(e.target.files[0])} />
+                                    <Btn className="!py-1.5 !px-3 !text-xs" onClick={() => document.getElementById('resumeUpload').click()}>
+                                        {file ? 'Change' : 'Browse'}
+                                    </Btn>
+                                </div>
+                                <div className="text-center text-[10px] font-bold text-muted uppercase tracking-widest">— OR PASTE TEXT —</div>
+                                <textarea className="w-full h-[180px] bg-black/30 border border-border rounded-xl p-4 text-sm text-txt/70 font-mono" placeholder="Paste resume content here..." value={rawText} onChange={e => setRawText(e.target.value)} />
+                                <Btn primary className="w-full !py-4 font-bold shadow-lg shadow-accent3/20 bg-accent3" disabled={enhancing} onClick={handleEnhance}>
+                                    {enhancing ? <span className="flex items-center justify-center gap-2"><div className="loading-spinner w-4 h-4" /> ✦ Processing...</span> : '🚀 Optimize & Enhance'}
+                                </Btn>
+                            </div>
+                        </Card>
+
+                        {result ? (
+                            <div className="space-y-6">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="bg-surface border border-accent3/30 rounded-2xl p-6 text-center">
+                                        <div className="text-4xl font-extrabold text-accent3 mb-1">{result.score}%</div>
+                                        <div className="text-[10px] text-muted font-bold uppercase tracking-widest">ATS Score</div>
+                                    </div>
+                                    <div className="bg-surface border border-green2/30 rounded-2xl p-6 text-center">
+                                        <div className="text-4xl font-extrabold text-green2 mb-1">A+</div>
+                                        <div className="text-[10px] text-muted font-bold uppercase tracking-widest">Ranking</div>
+                                    </div>
+                                </div>
+                                <Card className="!p-6 border-accent3/20">
+                                    <CardTitle>AI Insights</CardTitle>
+                                    <div className="grid gap-3">
+                                        {result.suggestions.map((s, i) => (
+                                            <div key={i} className="p-3 bg-surface2 rounded-xl border border-border flex flex-col">
+                                                <div className="text-[11px] font-bold text-accent3 uppercase">{s.t}</div>
+                                                <div className="text-xs text-txt/70">{s.d}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </Card>
+                            </div>
+                        ) : (
+                            <div className="border border-dashed border-border rounded-2xl flex flex-col items-center justify-center text-center p-10 opacity-30">
+                                <div className="text-5xl mb-4">⚡</div>
+                                <p className="text-sm">Input data to see AI analysis</p>
+                            </div>
+                        )}
+                    </div>
+
+                    {result && (
+                        <Card className="!p-0 border-2 border-accent3/40 shadow-2xl">
+                            <div className="p-4 bg-accent3/5 border-b border-accent3/20 flex justify-between items-center">
+                                <span className="font-bold text-sm tracking-widest uppercase">✨ Optimized Output</span>
+                                <div className="flex gap-3">
+                                    <Btn className="!py-1 !px-3 !text-xs" onClick={() => { navigator.clipboard.writeText(result.enhancedText); alert('Copied!') }}>📋 Copy</Btn>
+                                    <Btn primary className="!py-1 !px-3 !text-xs !bg-accent3" onClick={downloadPDF}>📥 Download PDF</Btn>
+                                </div>
+                            </div>
+                            <div className="p-8 bg-[#0a0c10] font-mono text-sm leading-relaxed text-txt/90">
+                                <pre className="whitespace-pre-wrap">{result.enhancedText}</pre>
+                            </div>
+                        </Card>
+                    )}
+                </div>
+            );
+        };
+
+
+
+        // ══════ PAGE: PROFILE ══════
+        const ProfilePage = ({ user, logout }) => {
+            const [links, setLinks] = useState(() => {
+                const s = sessionStorage.getItem('careerpath_links');
+                return s ? JSON.parse(s) : { linkedin: null, github: null, leetcode: null };
+            });
+            const [syncing, setSyncing] = useState(false);
+            const [lastSync, setLastSync] = useState(null);
+
+            useEffect(() => {
+                sessionStorage.setItem('careerpath_links', JSON.stringify(links));
+            }, [links]);
+
+            const linkAccount = (platform) => {
+                const username = prompt(`Enter your ${platform} username to link:`);
+                if (username) {
+                    setSyncing(true);
+                    setTimeout(() => {
+                        setLinks(l => ({ ...l, [platform]: username }));
+                        setSyncing(false);
+                        setLastSync(new Date().toLocaleTimeString());
+                    }, 1500);
+                }
+            };
+
+            const runSync = () => {
+                setSyncing(true);
+                setTimeout(() => {
+                    setSyncing(false);
+                    setLastSync(new Date().toLocaleTimeString());
+                    alert("🔄 Neural Sync Complete: Latest progress from LinkedIn, GitHub, and LeetCode has been merged into your CareerPath AI profile.");
+                }, 2000);
+            };
+
+            return (
+                <div className="max-w-4xl mx-auto px-6 py-12 fade-up">
+                    <div className="flex items-center justify-between mb-8">
+                        <h1 className="text-3xl font-extrabold" style={{ fontFamily: "'Syne',sans-serif" }}>Your <span className="text-accent">Neural Profile</span></h1>
+                        <Btn onClick={logout} className="!text-red2 hover:!bg-red2/10 !border-red2/20 text-xs font-bold uppercase tracking-widest">Sign Out</Btn>
+                    </div>
+
+                    <div className="grid lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-1 space-y-6">
+                            <Card className="text-center">
+                                <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-accent to-accent3 mx-auto mb-4 flex items-center justify-center text-3xl font-bold text-white shadow-xl shadow-accent/20">
+                                    {user.name.split(' ').map(w => w[0]).join('').slice(0, 2)}
+                                </div>
+                                <h2 className="text-xl font-bold mb-1">{user.name}</h2>
+                                <p className="text-xs text-muted mb-4">{user.email}</p>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 bg-accent/10 border border-accent/20 rounded-full text-[10px] font-bold text-accent uppercase tracking-widest">
+                                    {user.role} workspace
+                                </div>
+                            </Card>
+
+                            <Card>
+                                <CardTitle>Profile Strength</CardTitle>
+                                <ProgBar label="Resume Quality" val={88} color="#8b5cf6" />
+                                <ProgBar label="Interview Status" val={45} color="#3b82f6" />
+                                <ProgBar label="Market Matching" val={92} color="#10b981" />
+                            </Card>
+                        </div>
+
+                        <div className="lg:col-span-2 space-y-6">
+                            <Card className="relative overflow-hidden">
+                                <div className="absolute top-0 right-0 p-4">
+                                    <button onClick={runSync} disabled={syncing} className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${syncing ? 'animate-spin bg-accent/20 text-accent' : 'bg-surface2 text-muted hover:text-txt hover:bg-white/10'}`} title="Manual Sync Now">🔄</button>
+                                </div>
+                                <CardTitle>Connected Ecosystems</CardTitle>
+                                <p className="text-sm text-muted mb-6">Link your professional accounts. Our AI periodically crawls these sources to update your stats automatically.</p>
+
+                                <div className="space-y-4">
+                                    {[
+                                        { id: 'linkedin', n: 'LinkedIn', i: '🔗', c: '#0a66c2', d: 'Professional network & experience' },
+                                        { id: 'github', n: 'GitHub', i: '💻', c: '#ffffff', d: 'Open source contributions & code' },
+                                        { id: 'leetcode', n: 'LeetCode', i: '⚡', c: '#ffa116', d: 'Problem solving & algorithmic rank' }
+                                    ].map(p => (
+                                        <div key={p.id} className="flex items-center justify-between p-4 bg-surface2 border border-border rounded-2xl group transition-all hover:border-accent/30">
+                                            <div className="flex items-center gap-4">
+                                                <div className="text-2xl">{p.i}</div>
+                                                <div>
+                                                    <div className="text-sm font-bold flex items-center gap-2">
+                                                        {p.n}
+                                                        {links[p.id] && <span className="text-[10px] text-green2 font-black uppercase">● Connected</span>}
+                                                    </div>
+                                                    <div className="text-[11px] text-muted">{links[p.id] ? `@${links[p.id]}` : p.d}</div>
+                                                </div>
+                                            </div>
+                                            <Btn onClick={() => linkAccount(p.id)} className={`!px-4 !py-1.5 !text-[10px] !font-bold uppercase ${links[p.id] ? '!bg-white/5 !text-muted' : '!bg-accent !text-white'}`}>
+                                                {links[p.id] ? 'Re-link' : 'Connect'}
+                                            </Btn>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {lastSync && (
+                                    <div className="mt-6 pt-6 border-t border-border flex items-center gap-2 text-[10px] font-bold text-muted uppercase tracking-widest">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-green2" />
+                                        Auto-Sync Active &middot; Last updated {lastSync}
+                                    </div>
+                                )}
+                            </Card>
+
+                            {links.github && (
+                                <div className="grid grid-cols-2 gap-4 scale-in">
+                                    <Card className="!p-5">
+                                        <div className="text-[10px] text-muted font-bold uppercase mb-2">GitHub Progress</div>
+                                        <div className="text-2xl font-black text-txt">148</div>
+                                        <div className="text-[10px] text-green2">Commits this month</div>
+                                    </Card>
+                                    <Card className="!p-5">
+                                        <div className="text-[10px] text-muted font-bold uppercase mb-2">LeetCode Rank</div>
+                                        <div className="text-2xl font-black text-txt">#12,402</div>
+                                        <div className="text-[10px] text-accent2">Top 5% Global</div>
+                                    </Card>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ══════ UTILITY: FRAUD DETECTION ══════
+        const getTrustData = (job) => {
+            let score = 95;
+            let checks = [];
+            if (job.salary_max > 500000) { score -= 15; checks.push("High salary anomaly"); }
+            if (job.company.toLowerCase().includes('urgent')) { score -= 10; checks.push("Generic urgent flag"); }
+            if (!job.location || job.location === 'Remote') { score -= 5; checks.push("Unverified remote origin"); }
+            return { score, verified: score > 80, checks };
+        };
+
+        // ══════ PAGE: LOGIN / SIGNUP ══════
+        const LoginPage = ({ setPage, setUser }) => {
+            const [mode, setMode] = useState('login');
+            const [form, setForm] = useState({ email: '', password: '', name: '', role: 'jobseeker' });
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+            const upd = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+            const handleSubmit = (e) => {
+                e.preventDefault(); setError('');
+                if (!form.email || !form.password) { setError('Please fill in all fields'); return; }
+                if (mode === 'signup' && !form.name) { setError('Please enter your name'); return; }
+                setLoading(true);
+
+                if (mode === 'login') {
+                    fetch(`${API}/api/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: form.email, password: form.password })
+                    })
+                        .then(r => r.ok ? r.json() : r.json().then(j => { throw j }))
+                        .then(u => {
+                            const userData = { ...u, timestamp: Date.now() };
+                            sessionStorage.setItem('careerpath_user', JSON.stringify(userData));
+                            setUser(userData);
+                            setPage('Home');
+                        })
+                        .catch(e => {
+                            setLoading(false);
+                            setError(e.detail || 'Account not found. Consider signing up.');
+                        });
+                } else {
+                    // Quick signup fallback — ideally redirect to GetStarted or call creation APIs
+                    setLoading(false);
+                    setError('Quick Sign Up coming soon! Use "Start Your Journey" on terminal home for now.');
+                }
+            };
+
+            return (
+                <div className="min-h-[calc(100vh-62px)] flex items-center justify-center px-6 py-16 relative overflow-hidden">
+                    <div className="absolute top-[10%] left-[10%] w-[500px] h-[500px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle,rgba(139,92,246,.1) 0%,transparent 70%)', animation: 'float-orb 10s ease-in-out infinite' }} />
+                    <div className="absolute bottom-[10%] right-[10%] w-[400px] h-[400px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle,rgba(59,130,246,.1) 0%,transparent 70%)', animation: 'float-orb 8s ease-in-out 1s infinite' }} />
+                    <div className="w-full max-w-md relative z-10 fade-up">
+                        <div className="text-center mb-8">
+                            <div className="text-3xl font-extrabold mb-2" style={{ fontFamily: "'Syne',sans-serif" }}>{mode === 'login' ? 'Welcome Back' : 'Create Account'}</div>
+                            <p className="text-muted text-sm">{mode === 'login' ? 'Sign in to access your dashboard' : 'Join CareerPath AI and find your perfect career match'}</p>
+                        </div>
+                        <Card>
+                            <div className="flex mb-6 bg-surface2 rounded-xl p-1">
+                                {['login', 'signup'].map(m => <button key={m} onClick={() => { setMode(m); setError('') }} className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${mode === m ? 'bg-accent text-white shadow-lg shadow-accent/20' : 'text-muted hover:text-txt'}`}>{m === 'login' ? 'Sign In' : 'Sign Up'}</button>)}
+                            </div>
+                            <form onSubmit={handleSubmit}>
+                                {mode === 'signup' && (
+                                    <>
+                                        <div className="mb-4">
+                                            <label className="text-xs text-muted uppercase tracking-wider font-medium mb-1.5 block">Full Name</label>
+                                            <input type="text" value={form.name} onChange={e => upd('name', e.target.value)} placeholder="John Doe" className="w-full bg-surface2 border border-border rounded-xl px-4 py-3 text-sm text-txt outline-none focus:border-accent transition-colors" />
+                                        </div>
+                                        <div className="mb-4">
+                                            <label className="text-xs text-muted uppercase tracking-wider font-medium mb-1.5 block">Resume (PDF/DOCX)</label>
+                                            <input type="file" accept=".pdf,.doc,.docx" className="w-full bg-surface2 border border-border rounded-xl px-4 py-2.5 text-sm text-txt outline-none focus:border-accent transition-colors file:bg-accent file:text-white file:border-none file:px-3 file:py-1 file:rounded-lg file:text-xs file:font-semibold file:mr-3 file:cursor-pointer hover:file:opacity-90 shadow-sm" />
+                                        </div>
+                                    </>
+                                )}
+                                <div className="mb-4"><label className="text-xs text-muted uppercase tracking-wider font-medium mb-1.5 block">Email</label><input type="email" value={form.email} onChange={e => upd('email', e.target.value)} placeholder="you@example.com" className="w-full bg-surface2 border border-border rounded-xl px-4 py-3 text-sm text-txt outline-none focus:border-accent transition-colors" /></div>
+                                <div className="mb-4"><label className="text-xs text-muted uppercase tracking-wider font-medium mb-1.5 block">Password</label><input type="password" value={form.password} onChange={e => upd('password', e.target.value)} placeholder="••••••••" className="w-full bg-surface2 border border-border rounded-xl px-4 py-3 text-sm text-txt outline-none focus:border-accent transition-colors" /></div>
+                                {mode === 'signup' && <div className="mb-5"><label className="text-xs text-muted uppercase tracking-wider font-medium mb-1.5 block">I am a</label><div className="flex gap-3">{[{ v: 'jobseeker', l: '🎯 Jobseeker', d: 'Looking for jobs' }, { v: 'employer', l: '🏢 Employer', d: 'Hiring talent' }].map(r => <button key={r.v} type="button" onClick={() => upd('role', r.v)} className={`flex-1 p-4 rounded-xl border text-left transition-all ${form.role === r.v ? 'border-accent bg-accent/10 shadow-lg shadow-accent/10' : 'border-border bg-surface2 hover:border-accent/40'}`}><div className="text-sm font-semibold mb-0.5">{r.l}</div><div className="text-xs text-muted">{r.d}</div></button>)}</div></div>}
+                                {error && <div className="text-red2 text-sm mb-4 bg-red2/10 border border-red2/20 rounded-lg px-3 py-2">{error}</div>}
+                                <button type="submit" disabled={loading} className="w-full bg-accent text-white py-3 rounded-xl font-semibold text-sm hover:opacity-90 hover:-translate-y-0.5 transition-all hover:shadow-lg hover:shadow-accent/30 disabled:opacity-50">{loading ? '...' : mode === 'login' ? 'Sign In' : 'Create Account'}</button>
+                            </form>
+
+                            <div className="mt-6">
+                                <div className="flex items-center text-muted text-[10px] uppercase tracking-widest mb-4">
+                                    <div className="flex-1 h-px bg-border"></div>
+                                    <span className="px-3">Or continue with</span>
+                                    <div className="flex-1 h-px bg-border"></div>
+                                </div>
+                                <div className="flex gap-3">
+                                    <button onClick={() => { setLoading(true); setTimeout(() => { setUser({ name: 'Google User', email: 'google@example.com', role: 'jobseeker' }); setPage('Jobseeker'); }, 800) }} className="flex-1 h-12 flex items-center justify-center bg-surface2 border border-border rounded-xl hover:border-accent hover:bg-accent/5 transition-all">
+                                        <svg className="w-5 h-5" viewBox="0 0 18 18">
+                                            <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285f4" />
+                                            <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34a853" />
+                                            <path d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.96H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.04l3.007-2.333z" fill="#fbbc05" />
+                                            <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#ea4335" />
+                                        </svg>
+                                    </button>
+                                    <button onClick={() => { setLoading(true); setTimeout(() => { setUser({ name: 'Github User', email: 'git@example.com', role: 'jobseeker' }); setPage('Jobseeker'); }, 800) }} className="flex-1 h-12 flex items-center justify-center bg-surface2 border border-border rounded-xl hover:border-accent hover:bg-accent/5 transition-all">
+                                        <svg className="w-5 h-5 text-txt" viewBox="0 0 16 16" fill="currentColor">
+                                            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+                                        </svg>
+                                    </button>
+                                    <button onClick={() => { setLoading(true); setTimeout(() => { const u = { name: 'LinkedIn User', email: 'linkedin@example.com', role: 'jobseeker', timestamp: Date.now() }; sessionStorage.setItem('careerpath_user', JSON.stringify(u)); setUser(u); setPage('Jobseeker'); }, 800) }} className="flex-1 h-12 flex items-center justify-center bg-surface2 border border-border rounded-xl hover:border-accent hover:bg-accent/5 transition-all">
+                                        <svg className="w-5 h-5" viewBox="0 0 24 24">
+                                            <path fill="#0a66c2" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {mode === 'login' && <div className="text-center mt-4"><button className="text-xs text-accent hover:underline">Forgot password?</button></div>}
+                            <div className="text-center mt-5 pt-5 border-t border-border"><span className="text-sm text-muted">{mode === 'login' ? "Don't have an account? " : 'Already have an account? '}</span><button onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} className="text-sm text-accent font-semibold hover:underline">{mode === 'login' ? 'Sign Up' : 'Sign In'}</button></div>
+                        </Card>
+                    </div>
+                </div>
+            );
+        };
+
+        // ══════ PAGE: GET STARTED ══════
+        const GetStartedPage = ({ setPage, setUser }) => {
+            const [view, setView] = useState('landing'); // 'landing' or 'role'
+            const [role, setRole] = useState(null);
+            const [step, setStep] = useState(0);
+            const [form, setForm] = useState({ name: '', email: '', skills: [], skillInput: '', years: 0, qualification: '', location: '', salaryMin: 0, salaryMax: 0, jobType: 'remote', bio: '', companyName: '', industry: '', jobTitle: '', jobDesc: '', jobLocation: '', jobSalaryMin: 0, jobSalaryMax: 0, expMin: 0, expMax: 10, reqSkills: [], reqSkillInput: '' });
+            const [msg, setMsg] = useState('');
+            const upd = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+            const addSkill = (field, inputField) => {
+                const val = form[inputField].trim();
+                if (val && !form[field].includes(val)) { upd(field, [...form[field], val]); upd(inputField, ''); }
+            };
+            const removeSkill = (field, s) => upd(field, form[field].filter(x => x !== s));
+
+            const submitJobseeker = () => {
+                setMsg('Creating your profile...');
+                fetch(`${API}/api/jobseekers`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: form.name, email: form.email, skills: form.skills, years_experience: Number(form.years), qualification: form.qualification, preferred_location: form.location, expected_salary_min: Number(form.salaryMin), expected_salary_max: Number(form.salaryMax), job_type: form.jobType, bio: form.bio }) })
+                    .then(r => { if (!r.ok) throw r; return r.json() })
+                    .then(d => {
+                        const userData = { name: form.name, email: form.email, role: 'jobseeker', timestamp: Date.now() };
+                        sessionStorage.setItem('careerpath_user', JSON.stringify(userData));
+                        setUser(userData);
+                        setMsg('');
+                        setPage('Home');
+                    })
+                    .catch(() => setMsg('Email may already exist. Try logging in.'));
+            };
+
+            const submitEmployer = () => {
+                setMsg('Setting up your company...');
+                fetch(`${API}/api/employers`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: form.name, email: form.email, company_name: form.companyName, industry: form.industry }) })
+                    .then(r => { if (!r.ok) throw r; return r.json() })
+                    .then(emp => {
+                        if (form.jobTitle) {
+                            return fetch(`${API}/api/jobs`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ employer_id: emp.id, title: form.jobTitle, description: form.jobDesc, location: form.jobLocation, salary_min: Number(form.jobSalaryMin), salary_max: Number(form.jobSalaryMax), experience_min: Number(form.expMin), experience_max: Number(form.expMax), job_type: form.jobType, required_skills: form.reqSkills }) }).then(r => r.json());
+                        }
+                    })
+                    .then(() => {
+                        const userData = { name: form.name, email: form.email, role: 'employer', timestamp: Date.now() };
+                        sessionStorage.setItem('careerpath_user', JSON.stringify(userData));
+                        setUser(userData);
+                        setMsg('');
+                        setPage('Home');
+                    })
+                    .catch(() => setMsg('Email may already exist. Try logging in.'));
+            };
+
+            const inp = 'w-full bg-surface2 border border-border rounded-xl px-4 py-3 text-sm text-txt outline-none focus:border-accent transition-colors';
+            const lbl = 'text-xs text-muted uppercase tracking-wider font-medium mb-1.5 block';
+
+            // Landing View
+            if (view === 'landing') return (
+                <div className="h-screen flex flex-col items-center justify-center relative overflow-hidden px-6 py-8" style={{ perspective: '1200px' }}>
+                    {/* 3D Animated Background Orbs */}
+                    <div className="absolute top-[-15%] left-[-15%] w-[600px] h-[600px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.8) 0%, rgba(59,130,246,0.2) 50%, transparent 100%)', animation: 'float3D 8s ease-in-out infinite', filter: 'blur(50px) drop-shadow(0 0 60px rgba(59,130,246,0.6))' }} />
+                    <div className="absolute top-[10%] right-[-5%] w-[550px] h-[550px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.7) 0%, rgba(139,92,246,0.15) 60%, transparent 100%)', animation: 'spin3D 15s linear infinite', filter: 'blur(45px) drop-shadow(0 0 50px rgba(139,92,246,0.5))' }} />
+                    <div className="absolute bottom-[-20%] right-[10%] w-[700px] h-[700px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.6) 0%, rgba(6,182,212,0.1) 60%, transparent 100%)', animation: 'pulse3D 10s ease-in-out infinite', filter: 'blur(60px) drop-shadow(0 0 80px rgba(6,182,212,0.4))' }} />
+                    <div className="absolute bottom-[5%] left-[-10%] w-[450px] h-[450px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.6) 0%, rgba(139,92,246,0.05) 70%, transparent 100%)', animation: 'parallax3D 12s ease-in-out infinite', filter: 'blur(55px) drop-shadow(0 0 70px rgba(139,92,246,0.4))' }} />
+
+                    {/* Rotating 3D Accent Elements */}
+                    <div className="absolute top-[15%] left-[10%] w-[150px] h-[150px] pointer-events-none" style={{ animation: 'orbitZ 20s linear infinite', opacity: 0.15 }}>
+                        <div style={{ width: '100%', height: '100%', borderRadius: '50%', border: '2px solid rgba(59,130,246,0.5)', backdropFilter: 'blur(10px)' }} />
+                    </div>
+                    <div className="absolute bottom-[20%] right-[15%] w-[120px] h-[120px] pointer-events-none" style={{ animation: 'rotate3D 18s linear infinite', opacity: 0.2 }}>
+                        <div style={{ width: '100%', height: '100%', borderRadius: '50%', border: '2px solid rgba(139,92,246,0.4)', backdropFilter: 'blur(8px)' }} />
+                    </div>
+
+                    {/* Grid Background */}
+                    <div className="absolute inset-0 pointer-events-none opacity-5" style={{ backgroundImage: 'linear-gradient(rgba(59,130,246,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.3) 1px, transparent 1px)', backgroundSize: '50px 50px', transform: 'perspective(1000px) rotateX(75deg)' }} />
+
+                    <div className="max-w-4xl w-full relative z-10 text-center fade-up">
+                        <div className="mb-4 inline-flex items-center gap-3 px-4 py-2 bg-accent/10 border border-accent/30 rounded-full text-accent text-xs sm:text-sm font-bold tracking-wide" style={{ animation: 'pulse-badge 2s ease-in-out infinite' }}>
+                            <span className="w-2 h-2 rounded-full bg-accent" />
+                            CareerPath AI Intelligence Hub &middot; v2.0 Live
+                        </div>
+
+                        <h1 className="text-3xl sm:text-5xl md:text-6xl font-black mb-4 leading-[1.1] tracking-tighter" style={{ fontFamily: "'Syne',sans-serif", animation: 'fadeUp 0.8s ease-out' }}>
+                            The future of <br />
+                            <span className="bg-gradient-to-r from-accent via-accent2 to-accent3 bg-clip-text text-transparent inline-block" style={{ backgroundSize: '200% 200%', animation: 'gradientShift 8s ease infinite' }}>talent matching</span>
+                        </h1>
+
+                        <p className="text-sm sm:text-base md:text-lg text-muted max-w-2xl mx-auto mb-6 leading-relaxed font-medium" style={{ animation: 'fadeUp 0.8s ease-out 0.2s both' }}>
+                            AI-driven hiring neural network. precision tool for modern career evolution.
+                        </p>
+
+                        <div className="flex flex-col sm:flex-row gap-3 justify-center" style={{ animation: 'fadeUp 0.8s ease-out 0.4s both' }}>
+                            <button onClick={() => setView('role')} className="bg-accent text-white px-8 py-3 rounded-2xl font-bold text-sm sm:text-base hover:scale-105 transition-all shadow-xl shadow-accent/40 flex items-center gap-3 justify-center hover:shadow-2xl hover:shadow-accent/60">
+                                Start Your Journey <span>&rarr;</span>
+                            </button>
+                            <button onClick={() => setPage('Login')} className="bg-surface2 text-txt border border-border px-8 py-3 rounded-2xl font-bold text-sm sm:text-base hover:bg-white/5 transition-all hover:border-accent">
+                                Member Login
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            // Role selection
+            if (!role) return (
+                <div className="min-h-[calc(100vh-62px)] flex items-center justify-center px-6 py-16 relative overflow-hidden bg-bg/50">
+                    <div className="absolute top-[5%] right-[15%] w-[500px] h-[500px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle,rgba(6,182,212,.1) 0%,transparent 70%)', animation: 'float-orb 10s ease-in-out infinite' }} />
+                    <div className="w-full max-w-4xl relative z-10 fade-up">
+                        <div className="text-center mb-16">
+                            <div className="flex justify-between items-center mb-4">
+                                <button onClick={() => setView('landing')} className="text-muted text-xs font-bold uppercase tracking-widest hover:text-accent transition-colors">&larr; Back to Landing</button>
+                                <button onClick={() => setPage('Login')} className="text-accent text-xs font-bold uppercase tracking-widest hover:underline">Already a Member? Login &rarr;</button>
+                            </div>
+                            <h2 className="text-3xl md:text-4xl font-extrabold mb-4" style={{ fontFamily: "'Syne',sans-serif" }}>Choose Your <span className="text-accent">Workspace</span></h2>
+                            <p className="text-muted text-base">Select the role that defines your objective today</p>
+                        </div>
+                        <div className="grid md:grid-cols-3 gap-6">
+                            {[
+                                { v: 'jobseeker', icon: '🎯', t: 'I\'m a Jobseeker', d: 'Discover AI-ranked matches and track your applications.', features: ['AI matches', 'Skill gaps', 'Salary tracking'] },
+                                { v: 'enhancer', icon: '✨', t: 'Resume Enhancer', d: 'Optimize your resume using AI for massive ATS compatibility.', features: ['ATS scoring', 'Content optimization', 'Format fix'] },
+                                { v: 'employer', icon: '🏢', t: 'I\'m an Employer', d: 'Post jobs and hire the top 1% using neural scoring.', features: ['Neural ranking', 'Pipeline management', 'Deep insights'] }
+                            ].map(r =>
+                                <div key={r.v} onClick={() => { if (r.v === 'enhancer') setPage('ResumeEnhancer'); else { setRole(r.v); setStep(1); } }} className="card-h bg-surface border border-border rounded-2xl p-8 cursor-pointer text-left group">
+                                    <div className="text-4xl mb-6 group-hover:scale-110 transition-transform origin-left">{r.icon}</div>
+                                    <h3 className="text-xl font-bold mb-3" style={{ fontFamily: "'Syne',sans-serif" }}>{r.t}</h3>
+                                    <p className="text-muted text-sm leading-relaxed mb-6">{r.d}</p>
+                                    <div className="space-y-3 mb-8">
+                                        {r.features.map((f, i) => <div key={i} className="flex items-center gap-3 text-sm"><span className="w-1.5 h-1.5 rounded-full bg-accent/40 shrink-0" /><span className="text-txt/70">{f}</span></div>)}
+                                    </div>
+                                    <div className="mt-auto pt-4 border-t border-border/40 text-accent font-bold text-xs uppercase tracking-widest flex items-center justify-between">
+                                        {r.v === 'enhancer' ? 'Try Now' : 'Initialize Profile'}
+                                        <span>&rarr;</span>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                        <p className="text-muted text-center text-sm mt-12 opacity-60">Professional Grade Intelligence &middot; 256-bit Secure Session</p>
+                    </div>
+                </div>
+            );
+
+            // Step indicators
+            const totalSteps = role === 'jobseeker' ? 2 : 3;
+            const StepBar = () => (
+                <div className="flex items-center gap-2 mb-8">
+                    {Array.from({ length: totalSteps }, (_, i) => <div key={i} className="flex items-center gap-2"><div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i + 1 <= step ? 'bg-accent text-white' : 'bg-surface2 text-muted border border-border'}`}>{i + 1}</div>{i < totalSteps - 1 && <div className={`w-8 h-0.5 rounded ${i + 1 < step ? 'bg-accent' : 'bg-border'}`} />}</div>)}
+                    <span className="text-sm text-muted ml-3">Step {step} of {totalSteps}</span>
+                </div>
+            );
+
+            // Check if test just completed
+            const urlParams = new URLSearchParams(window.location.search);
+            const testCompleted = urlParams.get('testCompleted');
+            const testScore = urlParams.get('score');
+
+            if (testCompleted && role) {
+                // Test completed, show results and auto-proceed
+                const testResults = JSON.parse(sessionStorage.getItem('testResults') || localStorage.getItem('mockTestResults') || '{}');
+                
+                if (testResults.overallScore !== undefined) {
+                    // Show test results before finalizing
+                    setTimeout(() => {
+                        setMsg(`✅ Test Completed! Score: ${testResults.overallScore}%`);
+                        // Auto-proceed to profile creation after 2 seconds
+                        setTimeout(() => {
+                            submitJobseeker();
+                        }, 2000);
+                    }, 500);
+                }
+            }
+
+            // Jobseeker flow
+            if (role === 'jobseeker') return (
+                <div className="max-w-2xl mx-auto px-6 py-10 fade-up">
+                    <div className="flex justify-between items-start mb-4">
+                        <button onClick={() => step === 1 ? setRole(null) : setStep(s => s - 1)} className="text-muted text-sm hover:text-txt inline-block">← Back</button>
+                        <button onClick={() => setPage('Login')} className="text-accent text-xs font-bold uppercase tracking-widest hover:underline">Member Login</button>
+                    </div>
+                    <h1 className="text-2xl font-extrabold mb-2" style={{ fontFamily: "'Syne',sans-serif" }}>Jobseeker Profile</h1>
+                    <p className="text-muted text-sm mb-6">Tell us about yourself so our AI can find the best matches</p>
+                    <StepBar />
+                    <Card>
+                        {step === 1 && <><CardTitle>Personal Info</CardTitle>
+                            <div className="space-y-4">
+                                <div className="stagger-item" style={{ animationDelay: '0.1s' }}><label className={lbl}>Full Name</label><input className={inp} value={form.name} onChange={e => upd('name', e.target.value)} placeholder="Aisha Patel" /></div>
+                                <div className="stagger-item" style={{ animationDelay: '0.2s' }}><label className={lbl}>Email</label><input type="email" className={inp} value={form.email} onChange={e => upd('email', e.target.value)} placeholder="aisha@example.com" /></div>
+                                <div className="stagger-item" style={{ animationDelay: '0.3s' }}><label className={lbl}>Highest Qualification</label><input className={inp} value={form.qualification} onChange={e => upd('qualification', e.target.value)} placeholder="M.Tech AI" /></div>
+                                <div className="stagger-item" style={{ animationDelay: '0.4s' }}><label className={lbl}>Short Bio</label><textarea className={inp + ' h-20 resize-none'} value={form.bio} onChange={e => upd('bio', e.target.value)} placeholder="Tell us about your background..." /></div>
+                                <div className="stagger-item" style={{ animationDelay: '0.5s' }}><label className={lbl}>Resume (PDF/Docx)</label><input type="file" accept=".pdf,.doc,.docx" className={inp + ' file:bg-accent file:text-white file:border-none file:px-3 file:py-1 file:rounded-lg file:text-xs file:font-semibold file:mr-3 file:cursor-pointer hover:file:opacity-90'} onChange={e => { upd('resume', e.target.files[0]); upd('skills', ['Python', 'Machine Learning', 'Data Analysis']); upd('years', 3); }} /></div>
+                            </div>
+                            <Btn primary className="stagger-item mt-6 w-full !py-3" style={{ animationDelay: '0.6s' }} onClick={() => { if (!form.name || !form.email) { setMsg('Please fill name and email'); return } setMsg(''); setStep(2) }}>Next →</Btn>
+                        </>}
+                        {step === 2 && <><CardTitle>Preferences</CardTitle>
+                            <div className="space-y-4">
+                                <div><label className={lbl}>Preferred Location</label><input className={inp} value={form.location} onChange={e => upd('location', e.target.value)} placeholder="Mumbai, Remote, etc." /></div>
+                                <div className="grid grid-cols-2 gap-4"><div><label className={lbl}>Min Salary (₹ LPA)</label><input type="number" className={inp} value={form.salaryMin} onChange={e => upd('salaryMin', e.target.value)} /></div><div><label className={lbl}>Max Salary (₹ LPA)</label><input type="number" className={inp} value={form.salaryMax} onChange={e => upd('salaryMax', e.target.value)} /></div></div>
+                                <div><label className={lbl}>Job Type</label><div className="flex gap-3">{['remote', 'hybrid', 'onsite'].map(t => <button key={t} onClick={() => upd('jobType', t)} className={`flex-1 py-2.5 rounded-xl text-sm font-medium border transition-all capitalize ${form.jobType === t ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-surface2 text-muted hover:border-accent/40'}`}>{t}</button>)}</div></div>
+                            </div>
+                            <Btn primary className="mt-6 w-full !py-3" onClick={submitJobseeker}>🚀 Submit Profile →</Btn>
+                        </>}
+                        {msg && <div className={`text-sm mt-4 px-3 py-2 rounded-lg ${msg.includes('exist') ? 'text-red2 bg-red2/10 border border-red2/20' : 'text-accent2 bg-accent2/10 border border-accent2/20'}`}>{msg}</div>}
+                    </Card>
+                </div>
+            );
+
+            // Employer flow
+            return (
+                <div className="max-w-2xl mx-auto px-6 py-10 fade-up">
+                    <div className="flex justify-between items-start mb-4">
+                        <button onClick={() => step === 1 ? setRole(null) : setStep(s => s - 1)} className="text-muted text-sm hover:text-txt inline-block">← Back</button>
+                        <button onClick={() => setPage('Login')} className="text-accent text-xs font-bold uppercase tracking-widest hover:underline">Member Login</button>
+                    </div>
+                    <h1 className="text-2xl font-extrabold mb-2" style={{ fontFamily: "'Syne',sans-serif" }}>Employer Setup</h1>
+                    <p className="text-muted text-sm mb-6">Set up your company and post your first job</p>
+                    <StepBar />
+                    <Card>
+                        {step === 1 && <><CardTitle>Company Info</CardTitle>
+                            <div className="space-y-4">
+                                <div className="stagger-item" style={{ animationDelay: '0.1s' }}><label className={lbl}>Your Name</label><input className={inp} value={form.name} onChange={e => upd('name', e.target.value)} placeholder="Jane Smith" /></div>
+                                <div className="stagger-item" style={{ animationDelay: '0.2s' }}><label className={lbl}>Email</label><input type="email" className={inp} value={form.email} onChange={e => upd('email', e.target.value)} placeholder="hr@company.com" /></div>
+                                <div className="stagger-item" style={{ animationDelay: '0.3s' }}><label className={lbl}>Company Name</label><input className={inp} value={form.companyName} onChange={e => upd('companyName', e.target.value)} placeholder="Acme Corp" /></div>
+                                <div className="stagger-item" style={{ animationDelay: '0.4s' }}><label className={lbl}>Industry</label><input className={inp} value={form.industry} onChange={e => upd('industry', e.target.value)} placeholder="Healthcare, Finance, Manufacturing..." /></div>
+                            </div>
+                            <Btn primary className="stagger-item mt-6 w-full !py-3" style={{ animationDelay: '0.5s' }} onClick={() => { if (!form.name || !form.email || !form.companyName) { setMsg('Please fill all fields'); return } setMsg(''); setStep(2) }}>Next →</Btn>
+                        </>}
+                        {step === 2 && <><CardTitle>Job Details</CardTitle>
+                            <div className="space-y-4">
+                                <div><label className={lbl}>Job Title</label><input className={inp} value={form.jobTitle} onChange={e => upd('jobTitle', e.target.value)} placeholder="Senior ML Engineer" /></div>
+                                <div><label className={lbl}>Description</label><textarea className={inp + ' h-20 resize-none'} value={form.jobDesc} onChange={e => upd('jobDesc', e.target.value)} placeholder="Describe the role..." /></div>
+                                <div><label className={lbl}>Location</label><input className={inp} value={form.jobLocation} onChange={e => upd('jobLocation', e.target.value)} placeholder="San Francisco, Remote..." /></div>
+                                <div><label className={lbl}>Job Type</label><div className="flex gap-3">{['remote', 'hybrid', 'onsite'].map(t => <button key={t} onClick={() => upd('jobType', t)} className={`flex-1 py-2.5 rounded-xl text-sm font-medium border transition-all capitalize ${form.jobType === t ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-surface2 text-muted hover:border-accent/40'}`}>{t}</button>)}</div></div>
+                            </div>
+                            <Btn primary className="mt-6 w-full !py-3" onClick={() => { if (!form.jobTitle) { setMsg('Please enter a job title'); return } setMsg(''); setStep(3) }}>Next →</Btn>
+                        </>}
+                        {step === 3 && <><CardTitle>Requirements & Salary</CardTitle>
+                            <div className="space-y-4">
+                                <div><label className={lbl}>Required Skills (press Enter)</label><div className="flex gap-2 flex-wrap mb-2">{form.reqSkills.map(s => <span key={s} className="inline-flex items-center gap-1 bg-accent3/10 text-purple-400 border border-accent3/20 px-2.5 py-1 rounded-full text-xs font-medium">{s}<button onClick={() => removeSkill('reqSkills', s)} className="text-red2 hover:text-red-400 ml-0.5">×</button></span>)}</div><input className={inp} value={form.reqSkillInput} onChange={e => upd('reqSkillInput', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill('reqSkills', 'reqSkillInput') } }} placeholder="Type a skill and press Enter..." /></div>
+                                <div className="grid grid-cols-2 gap-4"><div><label className={lbl}>Min Salary (₹ LPA)</label><input type="number" className={inp} value={form.jobSalaryMin} onChange={e => upd('jobSalaryMin', e.target.value)} /></div><div><label className={lbl}>Max Salary (₹ LPA)</label><input type="number" className={inp} value={form.jobSalaryMax} onChange={e => upd('jobSalaryMax', e.target.value)} /></div></div>
+                                <div className="grid grid-cols-2 gap-4"><div><label className={lbl}>Min Experience (yrs)</label><input type="number" min="0" className={inp} value={form.expMin} onChange={e => upd('expMin', e.target.value)} /></div><div><label className={lbl}>Max Experience (yrs)</label><input type="number" min="0" className={inp} value={form.expMax} onChange={e => upd('expMax', e.target.value)} /></div></div>
+                            </div>
+                            <Btn primary className="mt-6 w-full !py-3" onClick={submitEmployer}>🚀 Create Company & Post Job</Btn>
+                        </>}
+                        {msg && <div className={`text-sm mt-4 px-3 py-2 rounded-lg ${msg.includes('exist') ? 'text-red2 bg-red2/10 border border-red2/20' : 'text-accent2 bg-accent2/10 border border-accent2/20'}`}>{msg}</div>}
+                    </Card>
+                </div>
+            );
+        };
+
+        // ══════ ROOT ══════
+        function App() {
+            const [user, setUser] = useState(() => {
+                const stored = sessionStorage.getItem('careerpath_user');
+                if (!stored) return null;
+                try { return JSON.parse(stored); } catch (e) { return null; }
+            });
+
+            const [page, setPage] = useState(() => {
+                const storedPage = sessionStorage.getItem('careerpath_active_page');
+                const storedUser = sessionStorage.getItem('careerpath_user');
+                if (storedUser) {
+                    const approved = sessionStorage.getItem('approved');
+                    const params = new URLSearchParams(window.location.search);
+                    if (approved === 'true' || params.get('testCompleted') === 'true') return 'Home';
+                    return storedPage || 'Home';
+                }
+                return (storedPage === 'Login' || storedPage === 'GetStarted') ? storedPage : 'GetStarted';
+            });
+
+            const [sidebarOpen, setSidebarOpen] = useState(false);
+            const [theme, setTheme] = useState(() => sessionStorage.getItem('careerpath_theme') || 'dark');
+
+            useEffect(() => {
+                sessionStorage.setItem('careerpath_active_page', page);
+                if (!window.history.state || window.history.state.page !== page) {
+                    window.history.pushState({ page }, '', `?page=${page}`);
+                }
+            }, [page]);
+
+            useEffect(() => {
+                const onPopState = (e) => {
+                    if (e.state && e.state.page) {
+                        setPage(e.state.page);
+                    }
+                };
+                window.addEventListener('popstate', onPopState);
+                if (!window.history.state) {
+                    window.history.replaceState({ page }, '', `?page=${page}`);
+                }
+                return () => window.removeEventListener('popstate', onPopState);
+            }, []);
+
+            useEffect(() => {
+                const b = document.body;
+                if (theme === 'light') b.classList.add('light-mode');
+                else b.classList.remove('light-mode');
+                sessionStorage.setItem('careerpath_theme', theme);
+            }, [theme]);
+
+            const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark');
+
+            const logout = () => {
+                sessionStorage.removeItem('careerpath_user');
+                sessionStorage.removeItem('careerpath_active_page');
+                setUser(null);
+                setPage('GetStarted');
+            };
+
+            const render = () => {
+                switch (page) {
+                    case 'Home': return <HomePage setPage={setPage} user={user} />;
+                    case 'Login': return <LoginPage setPage={setPage} setUser={setUser} />;
+                    case 'GetStarted': return <GetStartedPage setPage={setPage} setUser={setUser} />;
+                    case 'Jobseeker': return <JobseekerPage setPage={setPage} user={user} />;
+                    case 'Employer': return <EmployerPage setPage={setPage} user={user} />;
+                    case 'ResumeEnhancer': return <ResumeEnhancerPage user={user} />;
+                    case 'Rankings': return <RankingsPage />;
+                    case 'Report': return <ReportPage />;
+                    case 'Profile': return <ProfilePage user={user} logout={logout} />;
+                    default: return <HomePage setPage={setPage} />;
+                }
+            };
+            const hideNav = page === 'Login' || page === 'GetStarted';
+            return (
+                <div className="min-h-screen bg-bg transition-colors duration-300">
+                    <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} page={page} setPage={setPage} user={user} />
+                    {!hideNav && <Nav page={page} setPage={setPage} user={user} setUser={logout} setSidebarOpen={setSidebarOpen} theme={theme} toggleTheme={toggleTheme} />}
+                    <main key={page} className="fade-up">{render()}</main>
+                </div>
+            );
+        }
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+
+</html>
